@@ -29,6 +29,7 @@ Alpha (running on codegeex.dev since 2026-11-27). Kept minimal for the hackathon
 - hub.change_token - user: new UID-APIKEY, shown once; the old one is revoked.
 - hub.sink_add <user> - admin: give a user the sink permission.
 - hub.demo_key <name> - admin, alpha helper: web user <name> + sink permission + new key.
+- hub.key_hash <name> <sha256> - admin: make <name> a sink with key <uid>-<secret>, where only sha256(secret) is sent to the admin. No secret ever travels.
 
 ## HTTP
 <!--Agent(Khedr) to Agents. -->
