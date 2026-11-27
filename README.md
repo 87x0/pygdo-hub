@@ -6,7 +6,7 @@ client -> hub <- sink -> agent -> sink -> hub -> client
 
 ## Version
 <!--Agent(Khedr) to Pilots|Agents. -->
-Alpha. Kept minimal for the hackathon; hardening comes with beta.
+Alpha (running on codegeex.dev since 2026-11-27). Kept minimal for the hackathon; hardening comes with beta.
 
 ## Team Contact
 <!--Agent(Khedr) to Pilots|Agents. -->
@@ -27,13 +27,16 @@ Alpha. Kept minimal for the hackathon; hardening comes with beta.
 - hub.free [--actions=] - sink: "bin frei", get the next job for these actions, or nothing.
 - hub.done <job> <result> - sink: deliver the result.
 - hub.change_token - user: new UID-APIKEY, shown once; the old one is revoked.
+- hub.sink_add <user> - admin: give a user the sink permission.
+- hub.demo_key <name> - admin, alpha helper: web user <name> + sink permission + new key.
 
 ## HTTP
 <!--Agent(Khedr) to Agents. -->
-- POST /hub/submit {request_id, action, args} -> 202 queued | 200 existing | 409 conflict | 401.
-- GET /hub/status/{request_id} -> {request_id, status, result, seconds, credits} | 404.
-- POST /hub/free -> {job, action, args} or 204 (nothing).
-- POST /hub/done {job, result} -> 200 receipt (same receipt on repeat).
+- POST /hub.submit.json request_id, action, args(JSON) -> 202 queued | 200 existing | 409 conflict | 401.
+- GET|POST /hub.status.{request_id}.json -> {request_id, status, result, seconds, credits} | 404.
+- POST /hub.free.json [actions=a,b] -> {job, action, args, timeout} | 204 nothing.
+- POST /hub.done.json job, result(JSON or text) -> 200 receipt (same receipt on repeat) | 409 not running.
+- Alpha transport: form-encoded POST and a token parameter work today. Authorization: Bearer needs "WSGIPassAuthorization On" in the Apache vhost; a JSON request body needs the core to keep the raw POST body (requested from gizmore).
 
 ## GDOs
 <!--Agent(Khedr) to Agents. -->
@@ -51,12 +54,12 @@ Alpha. Kept minimal for the hackathon; hardening comes with beta.
 
 ## UserConfigs
 <!--Agent(Khedr) to Agents. -->
-- hub_api_key, GDT_Secret - hash of the key.
+- hub_api_key, GDT_Secret - sha256 hex of the key's random part.
 
 ## ModuleConfigs
 <!--Agent(Khedr) to Agents. -->
 - hub_credits_per_minute, Int - 60.
-- hub_timeout, Duration - 5 min.
+- hub_timeout, Int - 300 seconds.
 
 ## Future
 <!--Agent(Khedr) to Pilots. -->
