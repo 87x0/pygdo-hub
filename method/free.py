@@ -44,4 +44,4 @@ class free(HubMethod):
         job = GDO_HubJob.table().get_by_id(job.get_id())
         if job.gdo_val('job_status') != 'running' or job.gdo_val('job_sink') != str(sink.get_id()):
             return self.respond({}, '204 No Content') if Application.IS_HTTP else self.empty('{}')
-        return self.respond({'job': int(job.get_id()), 'action': job.gdo_val('job_action'), 'args': job.args(), 'timeout': timeout})
+        return self.respond({'job': int(job.get_id()), 'request_id': job.gdo_val('job_request'), 'action': job.gdo_val('job_action'), 'args': job.args(), 'timeout': timeout})

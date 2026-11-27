@@ -35,7 +35,7 @@ Alpha (running on codegeex.dev since 2026-11-27). Kept minimal for the hackathon
 <!--Agent(Khedr) to Agents. -->
 - POST /hub.submit.json request_id, action, args(JSON) -> 202 queued | 200 existing | 409 conflict | 401.
 - GET|POST /hub.status.{request_id}.json -> {request_id, status, result, seconds, credits} | 404.
-- POST /hub.free.json [actions=a,b] -> {job, action, args, timeout} | 204 nothing.
+- POST /hub.free.json [actions=a,b] -> {job, request_id, action, args, timeout} | 204 nothing.
 - POST /hub.done.json job, result(JSON or text) -> 200 receipt (same receipt on repeat) | 409 not running.
 - Alpha transport: form-encoded POST and a token parameter work today. Authorization: Bearer needs "WSGIPassAuthorization On" in the Apache vhost; a JSON request body needs the core to keep the raw POST body (requested from gizmore).
 
