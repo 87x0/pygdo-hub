@@ -8,6 +8,7 @@ from gdo.core.GDT_Enum import GDT_Enum
 from gdo.core.GDT_Float import GDT_Float
 from gdo.core.GDT_String import GDT_String
 from gdo.core.GDT_Text import GDT_Text
+from gdo.core.GDT_UInt import GDT_UInt
 from gdo.core.GDT_User import GDT_User
 
 
@@ -32,7 +33,7 @@ class GDO_HubJob(GDO):
             GDT_Float('job_started'),
             GDT_Float('job_finished'),
             GDT_Float('job_seconds'),
-            GDT_Float('job_credits'),
+            GDT_UInt('job_credits'),
             GDT_Text('job_result'),
         ]
 
@@ -58,7 +59,7 @@ class GDO_HubJob(GDO):
             'status': self.gdo_val('job_status'),
             'result': self.result(),
             'seconds': self.fnum('job_seconds'),
-            'credits': self.fnum('job_credits'),
+            'credits': int(self.fnum('job_credits')) if self.fnum('job_credits') is not None else None,
         }
 
     def expire_if_overdue(self, timeout: int) -> 'GDO_HubJob':

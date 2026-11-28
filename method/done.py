@@ -1,4 +1,5 @@
 import json
+import math
 import time
 
 from gdo.base.GDT import GDT
@@ -44,7 +45,7 @@ class done(HubMethod):
                 pass  # plain text result is fine
         now = time.time()
         seconds = round(now - job.fnum('job_started'), 3)
-        credits = round((seconds + 2) * hub.cfg_credits_per_minute() / 60, 3)
+        credits = math.ceil((seconds + 2) * hub.cfg_credits_per_minute() / 60)  # whole credits, rounded up
         job.save_vals({
             'job_status': 'done', 'job_finished': str(now), 'job_seconds': str(seconds),
             'job_credits': str(credits), 'job_result': json.dumps(result, ensure_ascii=False),
@@ -52,7 +53,7 @@ class done(HubMethod):
         self.charge(job.gdo_val('job_user'), credits)
         return self.respond(self.receipt(job))
 
-    def charge(self, user_id, credits: float):
+    def charge(self, user_id, credits: int):
         """Alpha: payment_credits is not installed on every hub. Charge if it is, else only record credits on the job."""
         try:
             from gdo.payment_credits.module_payment_credits import module_payment_credits  # noqa: F401

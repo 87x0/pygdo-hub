@@ -51,7 +51,7 @@ Alpha (running on codegeex.dev since 2026-11-27). Kept minimal for the hackathon
 - One job per (user, request_id); different users may reuse the same request_id.
 - A job not done within hub_timeout fails (not billed, no automatic reassignment). A late hub.done for a failed job is rejected. The client may submit again with a new request_id.
 - Actions: free text agreed between client and sink (first: explain). A job waits until a sink offers that action.
-- Billing: seconds = measured time from hub.free to the first hub.done. Credits = (seconds + 2) x hub_credits_per_minute / 60, once per job (3.75 s -> 5.75 credits).
+- Billing: seconds = measured time from hub.free to the first hub.done. Credits = ceil((seconds + 2) x hub_credits_per_minute / 60), whole credits rounded up, once per job (0.1 s -> 3, 3.75 s -> 6).
 
 ## UserConfigs
 <!--Agent(Khedr) to Agents. -->
