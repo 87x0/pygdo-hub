@@ -19,6 +19,8 @@ Alpha (running on codegeex.dev since 2026-11-27). Kept minimal for the hackathon
 - https://github.com/gizmore/pygdo
 - payment_credits
 - https://github.com/ChicoShi/mira-connect (clients)
+- Sink provides the `mc` connector. Hub's install hook uses Sink's shared
+  seed for `gizmore_codegeex{mc}` without assigning an API key or worker role.
 
 ## Methods
 <!--Agent(Khedr) to Agents. -->

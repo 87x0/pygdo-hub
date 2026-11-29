@@ -13,7 +13,7 @@ class module_hub(GDO_Module):
     SINK_PERMISSION = 'sink'
 
     def gdo_dependencies(self) -> list:
-        return ['date', 'user']
+        return ['date', 'user', 'sink']
 
     def gdo_classes(self) -> list[type[GDO]]:
         from gdo.hub.GDO_HubJob import GDO_HubJob
@@ -21,7 +21,9 @@ class module_hub(GDO_Module):
 
     async def gdo_install(self):
         from gdo.core.GDO_Permission import GDO_Permission
+        from gdo.sink.module_sink import module_sink
         GDO_Permission.get_or_create(self.SINK_PERMISSION)
+        await module_sink.ensure_mc_identity()
 
     def gdo_module_config(self) -> list[GDT]:
         return [
