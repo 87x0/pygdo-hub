@@ -27,8 +27,12 @@ class done(HubMethod):
 
     def hub_execute(self, sink):
         job_id = str(self.inp('job') or '')
-        job = GDO_HubJob.table().get_by_id(job_id) if job_id.isdigit() else None
-        if not job or job.gdo_val('job_sink') != str(sink.get_id()):
+        job = None
+        if job_id.isascii() and job_id.isdecimal():
+            job = GDO_HubJob.table().select().where(
+                f"job_id={int(job_id)} AND job_sink={int(sink.get_id())}"
+            ).first().nocache().exec().fetch_object()
+        if not job:
             return self.fail('404 Not Found', 'not_found')
         status = job.gdo_val('job_status')
         if status == 'done':

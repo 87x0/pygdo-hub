@@ -36,12 +36,11 @@ class free(HubMethod):
                 return self.respond({}, '204 No Content') if Application.IS_HTTP else self.empty('{}')
             # claim: only if still queued (another sink may have taken it meanwhile)
             claimed = db.query(f"UPDATE gdo_hubjob SET job_status='running', job_sink={int(sink.get_id())}, "
-                               f"job_started={time.time()} WHERE job_id={int(job.get_id())} AND job_status='queued'")
+                               f"job_started={time.time()} WHERE job_id={int(job.get_id())} AND job_status='queued'").rowcount
             db.commit()
         except Exception:
             db.rollback()
             raise
-        job = GDO_HubJob.table().get_by_id(job.get_id())
-        if job.gdo_val('job_status') != 'running' or job.gdo_val('job_sink') != str(sink.get_id()):
+        if claimed != 1:
             return self.respond({}, '204 No Content') if Application.IS_HTTP else self.empty('{}')
         return self.respond({'job': int(job.get_id()), 'request_id': job.gdo_val('job_request'), 'action': job.gdo_val('job_action'), 'args': job.args(), 'timeout': timeout})
