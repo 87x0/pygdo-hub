@@ -9,6 +9,9 @@ from gdo.hub.GDO_HubJob import GDO_HubJob
 from gdo.hub.HubMethod import HubMethod
 
 
+ARGS_MAX = 65535
+
+
 class submit(HubMethod):
     """hub.submit --request_id= --action= --args={json} - client: create a job, or return the existing one."""
 
@@ -16,7 +19,7 @@ class submit(HubMethod):
         return [
             GDT_String('request_id').maxlen(64),
             GDT_String('action').maxlen(64),
-            GDT_Text('args'),
+            GDT_Text('args').maxlen(ARGS_MAX),
             GDT_String('token'),
         ]
 
@@ -24,6 +27,12 @@ class submit(HubMethod):
         rid = str(self.inp('request_id') or '')
         action = str(self.inp('action') or '')
         args = self.inp('args')
+        raw = self._raw_args.get_val('args', '') if self._raw_args else ''
+        raw = raw[0] if isinstance(raw, list) and raw else raw
+        if len(raw or '') > ARGS_MAX:
+            return self.fail('413 Payload Too Large', 'args_too_large')
+        if raw and args in (None, ''):
+            return self.fail('400 Bad Request', 'args_invalid')
         if isinstance(args, str):
             try:
                 args = json.loads(args) if args else {}
